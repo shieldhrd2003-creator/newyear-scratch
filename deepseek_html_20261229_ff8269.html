@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scratch Your New Year Gift</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      font-family: 'Bookman Old Style', 'Bookman', Georgia, serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card-container {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.25);
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      border: 1px solid #bae6fd;
+    }
+    .logo {
+      width: 70px;
+      margin: 0 auto 10px auto;
+      display: block;
+    }
+    h1 {
+      font-size: 24px;
+      color: #0c4a6e;
+      margin: 0 0 6px 0;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #0369a1;
+      margin-bottom: 18px;
+    }
+    .scratch-wrapper {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #bae6fd;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.2);
+      background: #f0f9ff;
+    }
+    .message {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      z-index: 1;
+    }
+    .message .hi {
+      font-size: 22px;
+      font-weight: bold;
+      color: #0c4a6e;
+      margin-bottom: 6px;
+    }
+    .message .big {
+      font-size: 26px;
+      font-weight: bold;
+      color: #0284c7;
+      margin: 4px 0 8px 0;
+    }
+    .message .wish {
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.5;
+    }
+    canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .hint {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #0369a1;
+      font-style: italic;
+    }
+    .footer {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card-container">
+    <img class="logo" src="https://shieldhealthcarein-my.sharepoint.com/personal/vicky_peter_shieldhealthcare_co_in/_layouts/15/download.aspx?share=IQAg3OHVY7_lTrFIfOf-ic-4AY1F66kxBQbedl8Bc2EoutE" alt="Shield Logo">
+    <h1>🎁 Scratch Your Gift</h1>
+    <div class="subtitle">A special New Year message is waiting for you</div>
+
+    <div class="scratch-wrapper" id="scratchWrapper">
+      <div class="message">
+        <div class="hi">Hi!</div>
+        <div class="big">Happy New Year 2027!</div>
+        <div class="wish">
+          Wishing you a year filled with happiness, good health, and great success. Thank you for being a wonderful part of our team. Keep shining and keep smiling!
+        </div>
+      </div>
+      <canvas id="scratchCanvas"></canvas>
+    </div>
+
+    <div class="hint">👆 Click and drag on the card to scratch it</div>
+    <div class="footer">Shield Healthcare Pvt Ltd — HR Team</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    (function () {
+      var canvas = document.getElementById('scratchCanvas');
+      var wrapper = document.getElementById('scratchWrapper');
+      var ctx = canvas.getContext('2d');
+      var confettiFired = false;
+
+      function resizeCanvas() {
+        var rect = wrapper.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        drawScratchLayer();
+      }
+
+      function drawScratchLayer() {
+        var w = canvas.width, h = canvas.height;
+        var grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#0284c7');
+        grad.addColorStop(0.5, '#38bdf8');
+        grad.addColorStop(1, '#0369a1');
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.font = 'bold 22px "Bookman Old Style", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SCRATCH HERE', w / 2, h / 2 - 10);
+        ctx.font = '14px "Bookman Old Style", Georgia, serif';
+        ctx.fillText('Reveal your New Year message', w / 2, h / 2 + 22);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.25)';
+        for (var i = 0; i < 40; i++) {
+          ctx.beginPath();
+          ctx.arc(Math.random() * w, Math.random() * h, Math.random() * 3 + 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      var isDrawing = false, lastX = 0, lastY = 0;
+
+      function getPos(e) {
+        var rect = canvas.getBoundingClientRect();
+        var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      function checkScratchPercent() {
+        if (confettiFired) return;
+        try {
+          var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          var total = imageData.length / 4;
+          var transparent = 0;
+          for (var i = 3; i < imageData.length; i += 4) {
+            if (imageData[i] === 0) transparent++;
+          }
+          var percent = (transparent / total) * 100;
+          if (percent > 60) {
+            confettiFired = true;
+            fireConfetti();
+          }
+        } catch (err) { /* ignore */ }
+      }
+
+      function fireConfetti() {
+        if (typeof confetti !== 'function') return;
+        confetti({
+          particleCount: 180,
+          spread: 90,
+          origin: { y: 0.6 },
+          colors: ['#0284c7', '#38bdf8', '#facc15', '#f97316', '#22c55e', '#ec4899']
+        });
+        setTimeout(function () {
+          confetti({ particleCount: 80, angle: 60, spread: 70, origin: { x: 0 } });
+          confetti({ particleCount: 80, angle: 120, spread: 70, origin: { x: 1 } });
+        }, 250);
+        setTimeout(function () {
+          confetti({
+            particleCount: 120,
+            spread: 100,
+            origin: { y: 0.55 },
+            colors: ['#0284c7', '#38bdf8', '#facc15', '#f97316', '#22c55e', '#ec4899']
+          });
+        }, 600);
+      }
+
+      function scratch(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        var pos = getPos(e);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 42;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        lastX = pos.x;
+        lastY = pos.y;
+        checkScratchPercent();
+      }
+
+      function start(e) {
+        isDrawing = true;
+        var pos = getPos(e);
+        lastX = pos.x;
+        lastY = pos.y;
+        scratch(e);
+      }
+
+      function stop() { isDrawing = false; }
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', scratch);
+      canvas.addEventListener('mouseup', stop);
+      canvas.addEventListener('mouseleave', stop);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', scratch, { passive: false });
+      canvas.addEventListener('touchend', stop);
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
